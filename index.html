@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMLA transaction monitor: live demo</title>
+<meta name="description" content="Broker AML transaction monitoring under PMLA: nine detection scenarios, a risk-ranked review queue and STR-ready case files, running in your browser.">
+<style>
+:root{color-scheme:light dark;--bg:#FFFCF0;--bg2:#F2F0E5;--ui:#E6E4D9;--ui2:#DAD8CE;--ui3:#CECDC3;--tx:#100F0F;--tx2:#6F6E69;--tx3:#B7B5AC;
+--re:#AF3029;--or:#BC5215;--ye:#AD8301;--gr:#66800B;--cy:#24837B;--bl:#205EA6;--pu:#5E409D;--ma:#A02F6F;--rebg:#FFE1D5;--yebg:#FAEEC6;--grbg:#EDEECF;--blbg:#E1ECEB}
+@media(prefers-color-scheme:dark){:root{--bg:#100F0F;--bg2:#1C1B1A;--ui:#282726;--ui2:#343331;--ui3:#403E3C;--tx:#CECDC3;--tx2:#878580;--tx3:#575653;
+--re:#D14D41;--or:#DA702C;--ye:#D0A215;--gr:#879A39;--cy:#3AA99F;--bl:#4385BE;--pu:#8B7EC8;--ma:#CE5D97;--rebg:#3A1C17;--yebg:#3A2D04;--grbg:#252D09;--blbg:#12263A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--bl)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:28px 0 18px;border-bottom:1px solid var(--ui)}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+.mut{color:var(--tx2)}
+.small{font-size:13.5px}
+.tag{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--ui3);color:var(--tx2);margin:6px 6px 0 0}
+section{padding:22px 0;border-bottom:1px solid var(--ui)}
+.card{background:var(--bg2);border:1px solid var(--ui);border-radius:12px;padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+button,.btn{font:inherit;font-size:14.5px;border-radius:8px;border:1px solid var(--ui3);background:var(--bg);color:var(--tx);padding:7px 13px;cursor:pointer;text-decoration:none;display:inline-block}
+button.pri{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;font-size:14.5px;color:var(--tx);background:var(--bg);border:1px solid var(--ui3);border-radius:7px;padding:6px 8px}
+input[type=number]{width:120px}
+textarea{width:100%;min-height:120px}
+label{font-size:14px}
+select{max-width:100%}
+section{scroll-margin-top:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#status{position:sticky;top:0;z-index:20;background:var(--blbg);border-bottom:1px solid var(--ui);font-size:14px;padding:8px 0;display:flex}
+#status.err{background:var(--rebg)}
+#status.ok{background:var(--grbg)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--ui3);border-top-color:var(--bl);border-radius:50%;animation:sp 0.8s linear infinite;margin-right:8px;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--bg2);border:1px solid var(--ui);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;line-height:1.2}
+.kpi span{font-size:13px;color:var(--tx2)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ui);vertical-align:top}
+th{font-size:12.5px;color:var(--tx2);font-weight:600;cursor:default;white-space:nowrap}
+th[data-k]{cursor:pointer}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--bg2)}
+.tw{overflow-x:auto}
+.p{display:inline-block;min-width:30px;text-align:center;font-weight:700;font-size:12.5px;border-radius:6px;padding:1px 6px}
+.P1{background:var(--rebg);color:var(--re)}.P2{background:var(--yebg);color:var(--ye)}.P3{background:var(--grbg);color:var(--gr)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 11px;font-size:13.5px}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.bar{height:10px;background:var(--bl);border-radius:3px}
+.scn{border:1px solid var(--ui);border-radius:10px;padding:12px;background:var(--bg)}
+.scn h4{margin:0 0 4px;font-size:14.5px}
+.scn .f{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-top:8px;font-size:13.5px}
+.scn .f small{color:var(--tx2);display:block;font-size:12px}
+.scngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.st{font-size:12.5px;padding:1px 7px;border-radius:6px;border:1px solid var(--ui3);white-space:nowrap}
+.st.closed{color:var(--gr);border-color:var(--gr)}.st.esc{color:var(--or);border-color:var(--or)}.st.str{color:var(--re);border-color:var(--re)}
+/* case panel */
+#case{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.35)}
+#case.open{display:block}
+#case .pane{position:absolute;right:0;top:0;bottom:0;width:min(760px,100%);background:var(--bg);overflow-y:auto;padding:18px max(3vw,14px) 60px;border-left:1px solid var(--ui)}
+.ev{border-left:3px solid var(--re);padding:2px 0 2px 10px;margin:8px 0}
+.tl{font-size:13.5px;margin:0;padding-left:18px}
+.tl li{margin:2px 0}
+.chk label{display:block;margin:4px 0}
+.flow svg{width:100%;height:auto;display:block}
+.legend{font-size:12.5px;color:var(--tx2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.drop{border:1.5px dashed var(--ui3);border-radius:10px;padding:12px}
+.drop .f{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;font-size:13.5px}
+details summary{cursor:pointer;font-weight:600}
+.hidden{display:none}
+code{font-size:13px;background:var(--bg2);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="status"><div class="wrap"><span class="spin"></span><span id="stmsg">Starting…</span></div></div>
+
+<header><div class="wrap">
+<h1>PMLA transaction monitor</h1>
+<p style="max-width:75ch;margin:0">Transaction monitoring for a stock broker under the Prevention of Money Laundering Act, 2002. Nine detection scenarios scan client pay-ins, payouts, trades and off-market transfers, rank flagged clients into a P1/P2/P3 review queue, and build a case file for each one, ready for the Principal Officer's STR decision.</p>
+<div><span class="tag">Runs the actual Python package in your browser (Pyodide)</span><span class="tag">Synthetic data only</span><a class="tag" href="https://github.com/sriram-nallamalli/pmla-txn-monitor">Source on GitHub</a></div>
+</div></header>
+
+<section><div class="wrap grid2">
+ <div class="card">
+  <h2>1. Load data</h2>
+  <p class="small mut" style="margin-top:0">The generator builds a book of clients and plants known laundering patterns plus innocent look-alikes, so you can see what the rules catch and what they miss.</p>
+  <div class="row"><label>Clients <input type="number" id="nc" min="100" max="1500" step="50" value="400"></label>
+  <label>Seed <input type="number" id="seed" value="42" style="width:90px"></label>
+  <button id="rnd" type="button">New seed</button></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="go" disabled>Generate and run</button><span class="small mut">Default (400, seed 42) matches the README.</span></div>
+ </div>
+ <div class="card">
+  <h2>Or use your own CSVs</h2>
+  <p class="small mut" style="margin-top:0">Same layout the CLI writes to <code>output/data</code>. Download the current data as a template, edit it, and load it back. Nothing leaves your browser.</p>
+  <div class="drop"><div class="f">
+   <span>clients *</span><input type="file" accept=".csv" data-t="clients">
+   <span>funds *</span><input type="file" accept=".csv" data-t="funds">
+   <span>trades *</span><input type="file" accept=".csv" data-t="trades">
+   <span>market *</span><input type="file" accept=".csv" data-t="market">
+   <span>dp</span><input type="file" accept=".csv" data-t="dp">
+   <span>truth</span><input type="file" accept=".csv" data-t="truth">
+  </div></div>
+  <div class="row" style="margin-top:10px"><button id="up" disabled>Run on uploaded files</button>
+  <span class="small mut">Templates: <a href="#" data-dl="clients">clients</a> · <a href="#" data-dl="funds">funds</a> · <a href="#" data-dl="trades">trades</a> · <a href="#" data-dl="market">market</a> · <a href="#" data-dl="dp">dp</a> · <a href="#" data-dl="truth">truth</a></span></div>
+ </div>
+</div></section>
+
+<section id="res" class="hidden"><div class="wrap">
+ <h2>2. Results <span class="small mut" id="src"></span></h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>Alerts by scenario</h3><div id="byscn"></div></div>
+  <div class="card"><h3>Did the rules catch the planted cases?</h3><div id="quality"></div></div>
+ </div>
+</div></section>
+
+<section id="tune" class="hidden"><div class="wrap">
+ <h2>3. Scenarios and thresholds</h2>
+ <p class="small mut" style="margin-top:0;max-width:80ch">SEBI does not prescribe these numbers; each broker sets them in its own risk-based policy. Change any value or switch a scenario off, then re-run to see the trade-off between catching more and flagging more innocent clients.</p>
+ <div class="scngrid" id="scns"></div>
+ <div class="row" style="margin-top:12px">
+  <label>P1 from score <input type="number" id="b1" min="1" max="100" style="width:70px"></label>
+  <label>P2 from score <input type="number" id="b2" min="1" max="100" style="width:70px"></label>
+  <button class="pri" id="rerun">Re-run with these settings</button><button id="reset">Reset to defaults</button>
+ </div>
+</div></section>
+
+<section id="qsec" class="hidden"><div class="wrap">
+ <h2>4. Review queue</h2>
+ <p class="small mut" style="margin-top:0">Click a client to open the case file. Your review decisions are saved in this browser.</p>
+ <div class="row" style="margin-bottom:10px">
+  <div class="chips" id="pf"></div>
+  <select id="sf"><option value="">All scenarios</option></select>
+  <select id="df"><option value="">Any status</option><option value="open">Open</option><option value="closed">Closed</option><option value="esc">Escalated</option><option value="str">STR</option></select>
+  <input id="q" placeholder="Search client or name" style="width:190px">
+  <label class="small"><input type="checkbox" id="showtruth"> Show planted pattern</label>
+ </div>
+ <div class="tw"><table id="qt"><thead><tr>
+  <th data-k="priority">Pri</th><th data-k="score">Score</th><th data-k="client_id">Client</th><th data-k="name">Name</th><th data-k="occupation">Occupation</th><th data-k="income_band">Income</th><th data-k="risk_category">Risk</th><th>Scenarios</th><th data-k="n_alerts">Alerts</th><th>Status</th><th class="truthcol hidden">Planted</th>
+ </tr></thead><tbody></tbody></table></div>
+ <div class="row" style="margin-top:12px"><span class="small mut">Download:</span><button data-ex="alerts">alerts.csv</button><button data-ex="review_queue">review_queue.csv</button><button id="exdisp">my decisions.csv</button></div>
+</div></section>
+
+<section><div class="wrap">
+ <details><summary>How it works</summary>
+ <ol style="max-width:80ch">
+  <li>Each scenario gives an alert a severity from 0 to 100, based on how far past the threshold the activity went.</li>
+  <li>Per client, the strongest scenario counts in full and each extra distinct scenario adds a smaller amount, so two weak signals together outrank one.</li>
+  <li>The score is multiplied by the client's risk category: 1.0 low, 1.1 medium (NRI or high income), 1.25 high (PEP), following the master circular's risk classification and Clients of Special Category.</li>
+  <li>Score 70+ is P1, 40 to 69 is P2, below 40 is P3. You can change these bands above.</li>
+  <li>P1: escalate to the Principal Officer for an STR decision; the STR goes to FIU-IND within 7 days of concluding the activity is suspicious. P2: enhanced review. P3: review and close with a written reason.</li>
+ </ol>
+ <p class="small mut">This page loads Python in WebAssembly (Pyodide), then fetches <code>aml/*.py</code> from this repo and runs them unchanged. The command-line version (<code>python -m aml</code>) gives the same numbers. Learning project with synthetic data; not a production system or legal advice.</p>
+ </details>
+</div></section>
+
+<div id="case"><div class="pane" id="pane"></div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lakh=x=>'₹'+(x/1e5).toLocaleString('en-IN',{maximumFractionDigits:2})+' L';
+const pct=x=>(x*100).toFixed(0)+'%';
+const BASE=location.href.replace(/[^/]*$/,'');
+const worker=new Worker('web/worker.js');
+let nid=0; const waits={};
+worker.onmessage=e=>{const d=e.data; if(d.type==='status'){status(d.msg,'busy');return}
+ const w=waits[d.id]; delete waits[d.id]; d.ok?w.res(d.result):w.rej(new Error(d.error));};
+const call=(fn,...args)=>new Promise((res,rej)=>{const id=++nid;waits[id]={res,rej};worker.postMessage({id,fn,args,base:BASE})});
+function status(msg,kind){const s=$('#status');s.className=kind==='err'?'err':kind==='ok'?'ok':'';$('#stmsg').textContent=msg;s.querySelector('.spin').style.display=kind==='busy'?'':'none'}
+
+const LABEL={
+ income_window_days:['Window','days'],income_ratio:['Pay-ins as share of annual income','× income'],income_min_payin:['Ignore pay-ins below','₹'],
+ structuring_ceiling:['Round figure','₹'],structuring_band:['"Just under" starts at','× round figure'],structuring_window_days:['Within','days'],structuring_min_count:['At least','deposits'],
+ passthrough_min_payin:['Pay-in at least','₹'],passthrough_payout_ratio:['Withdrawn at least','× pay-in'],passthrough_days:['Within','days'],passthrough_max_turnover_ratio:['Turnover below','× pay-in'],
+ dormant_months:['Idle for at least','months'],dormant_window_days:['Then active within','days'],dormant_min_value:['Moving at least','₹'],
+ offmarket_value_ratio:['Value above','× annual income'],offmarket_min_value:['And at least','₹'],offmarket_freq_count:['Or at least','transfers'],offmarket_freq_days:['In','days'],
+ illiquid_share:['Client share of exchange volume above','× volume'],illiquid_min_value:['Traded at least','₹'],
+ sync_seconds:['Opposite sides within','seconds'],sync_qty_tol:['Quantity within','× (5% = 0.05)'],sync_price_tol:['Price within','× (0.5% = 0.005)'],sync_min_matches:['At least','matched trades'],
+ pnl_transfer_min:['One side gains at least','₹']};
+const PREFIX={S01:'income_',S02:'structuring_',S03:'passthrough_',S05:'dormant_',S06:'offmarket_',S07:'illiquid_',S08:'sync_',S09:'pnl_'};
+let DEF, SCN, R=null, truth={}, sortK='score', sortD=-1, pfil='', datasetKey='';
+
+function scnCards(){
+ $('#scns').innerHTML=Object.entries(SCN).map(([code,name])=>{
+  const fs=DEF.thresholds.filter(t=>PREFIX[code]&&t.name.startsWith(PREFIX[code]));
+  return `<div class="scn"><h4><label><input type="checkbox" class="en" value="${code}" checked> ${code} ${esc(name)}</label></h4>
+  ${fs.length?`<div class="f">${fs.map(t=>{const [l,u]=LABEL[t.name]||[t.name,''];return `<label for="t_${t.name}">${esc(l)}<small>${esc(u)}${u==='₹'?` · <span id="h_${t.name}"></span>`:''}</small></label><input type="number" step="any" id="t_${t.name}" data-n="${t.name}" value="${t.value}">`}).join('')}</div>`:'<p class="small mut" style="margin:6px 0 0">No threshold: any pay-in from an account not registered to the client.</p>'}</div>`}).join('');
+ $$('#scns input[data-n]').forEach(i=>{i.addEventListener('input',hint);hint.call(i)});
+ $('#b1').value=DEF.bands.P1; $('#b2').value=DEF.bands.P2;
+ $('#sf').innerHTML='<option value="">All scenarios</option>'+Object.entries(SCN).map(([c,n])=>`<option value="${c}">${c} ${esc(n)}</option>`).join('');
+}
+function hint(){const h=$('#h_'+this.dataset.n); if(h) h.textContent=lakh(+this.value||0)}
+function settings(){
+ const o={}; $$('#scns input[data-n]').forEach(i=>{const d=DEF.thresholds.find(t=>t.name===i.dataset.n); if(+i.value!==+d.value) o[i.dataset.n]=+i.value});
+ o.priority_bands={P1:+$('#b1').value,P2:+$('#b2').value};
+ const en=$$('.en').filter(c=>c.checked).map(c=>c.value);
+ return [JSON.stringify(o), JSON.stringify(en)];
+}
+
+async function run(fn,args,label){
+ $$('button').forEach(b=>b.disabled=true); status(label,'busy');
+ const t0=performance.now();
+ try{ R=JSON.parse(await call(fn,...args)); truth=R.truth||{};
+  status(`Done in ${((performance.now()-t0)/1000).toFixed(1)} s. ${R.alerts.length} alerts, ${R.queue.length} clients in the review queue.`,'ok'); render();
+ }catch(e){status('Error: '+e.message,'err')}
+ $$('button').forEach(b=>b.disabled=false);
+}
+
+function render(){
+ ['#res','#tune','#qsec'].forEach(s=>$(s).classList.remove('hidden'));
+ const pc={P1:0,P2:0,P3:0}; R.queue.forEach(q=>pc[q.priority]++);
+ const ev=R.evaluation;
+ const k=[[R.n_clients.toLocaleString('en-IN'),'clients monitored'],[R.alerts.length,'alerts raised'],[R.queue.length,'clients flagged'],
+  [`${pc.P1} / ${pc.P2} / ${pc.P3}`,'P1 / P2 / P3']];
+ if(ev) k.push([pct(ev.recall),'recall on planted cases'],[pct(ev.precision),'precision (clients)'],[pct(ev.p1_precision),'P1 precision']);
+ $('#kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#src').textContent=R.period?`· ${R.n_funds.toLocaleString('en-IN')} fund movements, ${R.n_trades.toLocaleString('en-IN')} trades, ${R.period[0]} to ${R.period[1]}`:'';
+ const cnt={}; R.alerts.forEach(a=>cnt[a.scenario]=(cnt[a.scenario]||0)+1); const mx=Math.max(1,...Object.values(cnt));
+ $('#byscn').innerHTML=`<table>${Object.keys(SCN).map(c=>`<tr><td style="width:46px"><b>${c}</b></td><td>${esc(SCN[c])}<div class="bar" style="width:${(cnt[c]||0)/mx*100}%;margin-top:4px;${cnt[c]?'':'display:none'}"></div></td><td style="text-align:right">${cnt[c]||0}</td></tr>`).join('')}</table>`;
+ $('#quality').innerHTML=ev?`<table><tr><th>Planted pattern</th><th>Planted</th><th>Caught</th><th>Recall</th></tr>${ev.per_typology.map(t=>`<tr><td>${esc(t.typology.replace(/_/g,' '))}</td><td>${t.planted}</td><td>${t.caught}</td><td>${pct(t.recall)}</td></tr>`).join('')}</table>
+ <p class="small mut">Missed: ${ev.missed.length?esc(ev.missed.join(', ')):'none'}. Innocent clients flagged: ${ev.false_positives.length} (they should land in P2/P3 and be closed with a reason).</p>`
+  :'<p class="mut small">No <code>truth.csv</code> loaded, so recall and precision can\'t be measured. The queue below still works.</p>';
+ datasetKey='pmla:'+(R.period||[]).join('_')+':'+R.n_clients+':'+R.n_trades;
+ $('#pf').innerHTML=['','P1','P2','P3'].map(p=>`<button class="chip ${p===pfil?'on':''}" data-p="${p}">${p||'All'}${p?` (${pc[p]})`:''}</button>`).join('');
+ $$('#pf .chip').forEach(b=>b.onclick=()=>{pfil=b.dataset.p;render()});
+ table();
+}
+const disp=cid=>{try{return JSON.parse(localStorage.getItem(datasetKey+':'+cid)||'null')}catch(e){return null}};
+const STL={open:'Open',closed:'Closed',esc:'Escalated to PO',str:'STR to be filed'};
+function table(){
+ const sf=$('#sf').value, df=$('#df').value, q=$('#q').value.trim().toLowerCase(), st=$('#showtruth').checked;
+ $$('.truthcol').forEach(c=>c.classList.toggle('hidden',!st));
+ let rows=R.queue.filter(r=>(!pfil||r.priority===pfil)&&(!sf||r.scenarios.includes(sf))&&(!q||(r.client_id+' '+r.name).toLowerCase().includes(q))&&(!df||((disp(r.client_id)||{}).status||'open')===df));
+ rows.sort((a,b)=>(a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*sortD);
+ $('#qt tbody').innerHTML=rows.map(r=>{const d=disp(r.client_id), s=(d&&d.status)||'open';
+  return `<tr class="click" data-c="${r.client_id}"><td><span class="p ${r.priority}">${r.priority}</span></td><td>${r.score}</td><td>${r.client_id}</td><td>${esc(r.name)}</td><td>${esc(r.occupation)}</td><td>${esc(r.income_band)}</td><td>${esc(r.risk_category)}</td><td>${esc(r.scenarios)}</td><td>${r.n_alerts}</td><td><span class="st ${s}">${STL[s]}</span></td><td class="truthcol ${st?'':'hidden'}">${esc((truth[r.client_id]||'none (innocent)').replace(/_/g,' '))}</td></tr>`}).join('')||'<tr><td colspan="11" class="mut">No clients match these filters.</td></tr>';
+ $$('#qt tbody tr.click').forEach(tr=>tr.onclick=()=>openCase(tr.dataset.c));
+}
+$$('#qt th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k; sortD=sortK===k?-sortD:(k==='score'||k==='n_alerts'?-1:1); sortK=k; table()});
+['#sf','#df','#q','#showtruth'].forEach(s=>$(s).addEventListener('input',table));
+
+function flowSvg(flow,income){
+ if(!flow.length) return '';
+ const W=640,H=200,pad=34,n=flow.length,bw=Math.max(2,Math.min(18,(W-pad-8)/n/3));
+ const mx=Math.max(1,...flow.map(f=>Math.max(f.payin,f.payout,f.traded)));
+ const x=i=>pad+(i+.5)*(W-pad-8)/n, y=v=>H-24-(v/mx)*(H-40);
+ let g='';
+ flow.forEach((f,i)=>{[['payin','var(--bl)',-1],['payout','var(--re)',0],['traded','var(--tx3)',1]].forEach(([k,c,o])=>{if(f[k]>0)g+=`<rect x="${x(i)+o*bw-bw/2}" y="${y(f[k])}" width="${bw}" height="${H-24-y(f[k])}" fill="${c}"><title>${f.date} ${k}: ${lakh(f[k])}</title></rect>`})});
+ const iy=y(income); const incLine=income<mx?`<line x1="${pad}" x2="${W-8}" y1="${iy}" y2="${iy}" stroke="var(--or)" stroke-dasharray="4 4"/><text x="${W-10}" y="${iy-4}" font-size="11" text-anchor="end" fill="var(--or)">annual income ${lakh(income)}</text>`:'';
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily money in, out and traded"><line x1="${pad}" x2="${W-8}" y1="${H-24}" y2="${H-24}" stroke="var(--ui3)"/><text x="2" y="14" font-size="11" fill="var(--tx2)">${lakh(mx)}</text>${g}${incLine}<text x="${pad}" y="${H-6}" font-size="11" fill="var(--tx2)">${flow[0].date}</text><text x="${W-8}" y="${H-6}" font-size="11" text-anchor="end" fill="var(--tx2)">${flow[n-1].date}</text></svg>`;
+}
+
+let CUR=null;
+async function openCase(cid){
+ status('Building case file for '+cid+'…','busy');
+ try{CUR=JSON.parse(await call('case',cid)); status('Case file ready.','ok')}catch(e){status('Error: '+e.message,'err');return}
+ const c=CUR, p=c.profile, d=disp(cid)||{status:'open',reason:'',grounds:c.narrative,checks:[]};
+ $('#pane').innerHTML=`<div class="row" style="justify-content:space-between"><span class="p ${c.priority}">${c.priority}</span><button id="cx">Close ✕</button></div>
+ <h2 style="margin-top:8px">${esc(c.name)} <span class="mut">${c.client_id}</span></h2>
+ <p class="small" style="margin-top:0">Score <b>${c.score}</b> · risk category <b>${esc(c.risk_category)}</b> · age ${p.age}, ${esc(p.occupation)}, income band ${esc(p.income_band)} · NRI ${p.nri?'yes':'no'} · PEP ${p.pep?'yes':'no'} · account opened ${esc(p.account_open)}${$('#showtruth').checked?` · <b>planted pattern: ${esc((truth[cid]||'none, innocent client').replace(/_/g,' '))}</b>`:''}</p>
+ <h3>Alerts</h3>${c.alerts.map(a=>`<div class="ev"><b>${a.scenario}</b> ${esc(a.scenario_name)} · ${a.date} · severity ${a.severity}<br>${esc(a.evidence)}</div>`).join('')}
+ <h3 style="margin-top:16px">Money in, money out and traded value, on each day with activity</h3>
+ <div class="flow">${flowSvg(c.flow,c.annual_income)}</div><div class="legend"><i style="background:var(--bl)"></i>pay-in<i style="background:var(--re)"></i>payout<i style="background:var(--tx3)"></i>traded value</div>
+ <h3 style="margin-top:16px">Draft grounds of suspicion</h3>
+ <p class="small mut" style="margin-top:0">Generated from the alerts. Edit it into your own words before it goes to the Principal Officer.</p>
+ <textarea id="gr">${esc(d.grounds||c.narrative)}</textarea>
+ <h3 style="margin-top:16px">Activity timeline</h3><ul class="tl">${c.timeline.map(([dt,t])=>`<li><b>${dt}</b> ${esc(t)}</li>`).join('')}</ul>
+ <h3 style="margin-top:16px">Recommended next step</h3><p style="margin-top:0">${esc(c.next_step)}</p>
+ <h3>Analyst checklist</h3><div class="chk">${c.checklist.map((t,i)=>`<label><input type="checkbox" class="ck" value="${i}" ${(d.checks||[]).includes(i)?'checked':''}> ${esc(t)}</label>`).join('')}</div>
+ <h3 style="margin-top:16px">Your decision</h3>
+ <div class="row"><select id="ds">${Object.entries(STL).map(([k,v])=>`<option value="${k}" ${d.status===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <textarea id="dr" placeholder="Reason, in plain words. A closed alert needs a written reason; an escalation needs the facts the PO will rely on." style="margin-top:8px;min-height:80px">${esc(d.reason||'')}</textarea>
+ <div class="row" style="margin-top:10px"><button class="pri" id="save">Save decision</button><button id="md">Download case file (.md)</button><button id="cp">Copy grounds</button><span id="saved" class="small mut"></span></div>`;
+ $('#case').classList.add('open'); $('#pane').scrollTop=0;
+ $('#cx').onclick=closeCase;
+ $('#save').onclick=()=>{const o={status:$('#ds').value,reason:$('#dr').value,grounds:$('#gr').value,checks:$$('.ck').filter(x=>x.checked).map(x=>+x.value),at:new Date().toISOString()};
+  try{localStorage.setItem(datasetKey+':'+cid,JSON.stringify(o));$('#saved').textContent='Saved.'}catch(e){$('#saved').textContent='Could not save in this browser.'} table()};
+ $('#md').onclick=()=>dl(`${c.priority}_${cid}.md`,c.markdown.replace(c.narrative,$('#gr').value));
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#gr').value);$('#saved').textContent='Copied.'}catch(e){$('#saved').textContent='Copy failed; select the text instead.'}};
+}
+function closeCase(){$('#case').classList.remove('open')}
+$('#case').onclick=e=>{if(e.target.id==='case')closeCase()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCase()});
+
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$$('[data-ex]').forEach(b=>b.onclick=async()=>dl(b.dataset.ex+'.csv',await call('export',b.dataset.ex)));
+$$('[data-dl]').forEach(a=>a.onclick=async e=>{e.preventDefault(); if(!R){status('Run once first, then download the templates.','err');return} dl(a.dataset.dl+'.csv',await call('export',a.dataset.dl))});
+$('#exdisp').onclick=()=>{const rows=[['client_id','priority','score','status','reason','saved_at']];R.queue.forEach(r=>{const d=disp(r.client_id);rows.push([r.client_id,r.priority,r.score,(d&&d.status)||'open',(d&&d.reason)||'',(d&&d.at)||''])});
+ dl('my_decisions.csv',rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'))};
+
+$('#rnd').onclick=()=>{$('#seed').value=Math.floor(Math.random()*9999)};
+$('#go').onclick=()=>{const [o,en]=settings(); run('run_synthetic',[+$('#nc').value,+$('#seed').value,o,en],'Generating clients and running 9 scenarios…')};
+$('#rerun').onclick=()=>{const [o,en]=settings(); run('rerun',[o,en],'Re-running the rules…')};
+$('#reset').onclick=()=>{scnCards(); const [o,en]=settings(); if(R) run('rerun',[o,en],'Re-running with defaults…')};
+$('#up').onclick=async()=>{
+ const texts={}; for(const i of $$('[data-t]')) if(i.files[0]) texts[i.dataset.t]=await i.files[0].text();
+ const miss=['clients','funds','trades','market'].filter(t=>!texts[t]);
+ if(miss.length){status('Missing: '+miss.join(', ')+'.csv','err');return}
+ const [o,en]=settings(); run('run_uploaded',[JSON.stringify(texts),o,en],'Running on your files…');
+};
+
+(async()=>{try{
+ const d=JSON.parse(await call('boot')); DEF=d; SCN=d.scenarios; scnCards();
+ status('Python is ready. Running the default book (400 clients, seed 42)…','busy');
+ const [o,en]=settings(); await run('run_synthetic',[400,42,o,en],'Running the default book (400 clients, seed 42)…');
+}catch(e){status('Could not start Python: '+e.message+'. Try reloading.','err')}})();
+</script>
+</body>
+</html>

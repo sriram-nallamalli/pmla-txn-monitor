@@ -6,7 +6,17 @@ All data is synthetic. The generator plants known laundering patterns into 400 c
 
 ![Dashboard](docs/dashboard.png)
 
-**Live dashboard:** open `docs/index.html`, or enable GitHub Pages on the `docs/` folder.
+**Try it live: https://sriram-nallamalli.github.io/pmla-txn-monitor/**
+
+The live app runs this Python package in your browser through Pyodide (Python compiled to WebAssembly), so it uses exactly the code in `aml/`. You can:
+
+- generate a new synthetic book (any size or seed) and run all nine scenarios
+- change any threshold, switch scenarios off, move the P1/P2 bands, and see recall and precision change
+- open any flagged client's case file: alerts with evidence, a daily money-in/money-out chart, the activity timeline, and an editable draft of the grounds of suspicion
+- record your review decision (close with a reason, escalate to the Principal Officer, or mark for STR), saved in your browser, and export it as CSV
+- upload your own CSVs in the same layout the CLI writes, and download alerts, the review queue and case files
+
+Nothing you load leaves your browser. A static report from the CLI is in [`docs/index.html`](docs/index.html).
 
 ## Results on the default run (400 clients, seed 42)
 
@@ -58,7 +68,7 @@ See [`docs/sample_case_sync_trades.md`](docs/sample_case_sync_trades.md):
 ```bash
 pip install -r requirements.txt
 python -m aml --out output          # data, alerts.csv, review_queue.csv, cases/*.md, dashboard.html
-python -m pytest -q                 # 9 tests
+python -m pytest -q                 # scenario, end-to-end and web bridge tests
 ```
 
 Options: `--clients 1000 --seed 7` gives a different synthetic book.
@@ -74,6 +84,10 @@ aml/
   casefile.py    case file and draft grounds of suspicion
   evaluate.py    recall and precision against planted ground truth
   dashboard.py   single-file HTML dashboard
+web/
+  bridge.py      JSON functions the browser app calls (run, re-run, case file, CSV import/export)
+  worker.js      loads Pyodide, numpy, pandas and the aml package in a Web Worker
+index.html       the live app served by GitHub Pages
 tests/           unit tests per scenario plus end-to-end checks
 docs/            dashboard, screenshot, sample case files
 ```
