@@ -1,5 +1,13 @@
 # pmla-txn-monitor
 
+**One question: which clients should a broker's AML team investigate today, and why?**
+
+| | |
+|---|---|
+| Problem | A broker has lakhs of clients and thousands of money movements and trades a day. An analyst can review only a few accounts. |
+| Solution | Nine AML rules check every client's pay-ins, payouts, trades and demat transfers. Suspicious clients are ranked P1 to P3, and each gets a case file with the evidence and draft STR grounds. |
+| Try it | **https://sriram-nallamalli.github.io/pmla-txn-monitor/**: open the list, tap a client, decide. |
+
 Transaction monitoring for a stock broker under the Prevention of Money Laundering Act (PMLA), 2002. It runs nine detection scenarios over a book of client pay-ins, payouts, trades and off-market demat transfers. Alerts are ranked into a P1/P2/P3 review queue, and each flagged client gets a case file with a draft "grounds of suspicion" note, ready for a Principal Officer to make the STR call.
 
 All data is synthetic. The generator plants known laundering patterns into 400 clients, along with benign look-alikes, so the rules can be scored on recall and precision instead of judged by eye.

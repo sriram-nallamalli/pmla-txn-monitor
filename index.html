@@ -86,58 +86,15 @@ code{font-size:13px;background:var(--bg2);padding:1px 5px;border-radius:4px}
 <div id="status"><div class="wrap"><span class="spin"></span><span id="stmsg">Starting…</span></div></div>
 
 <header><div class="wrap">
-<h1>PMLA transaction monitor</h1>
-<p style="max-width:75ch;margin:0">Transaction monitoring for a stock broker under the Prevention of Money Laundering Act, 2002. Nine detection scenarios scan client pay-ins, payouts, trades and off-market transfers, rank flagged clients into a P1/P2/P3 review queue, and build a case file for each one, ready for the Principal Officer's STR decision.</p>
-<div><span class="tag">Runs the actual Python package in your browser (Pyodide)</span><span class="tag">Synthetic data only</span><a class="tag" href="https://github.com/sriram-nallamalli/pmla-txn-monitor">Source on GitHub</a></div>
+<h1>Which clients should we investigate today?</h1>
+<p style="max-width:72ch;margin:0 0 10px"><b>The problem:</b> a broker has lakhs of clients and thousands of money movements and trades every day. An AML analyst can review only a few accounts. Which ones?</p>
+<p style="max-width:72ch;margin:0 0 10px"><b>What this does:</b> it checks every client's pay-ins, payouts, trades and demat transfers against 9 AML rules, ranks the suspicious clients P1 (most urgent) to P3, and gives each one a ready case file: what happened, why it's suspicious, and draft grounds for an STR.</p>
+<p style="max-width:72ch;margin:0"><b>How to use it:</b> 1. Look at the list below. 2. Tap a client to open the case file. 3. Decide: close it with a reason, escalate it to the Principal Officer, or mark it for an STR.</p>
+<div><span class="tag">Runs the real Python code in your browser</span><span class="tag">400 fake clients, with planted laundering cases</span><a class="tag" href="https://github.com/sriram-nallamalli/pmla-txn-monitor">Source on GitHub</a></div>
 </div></header>
 
-<section><div class="wrap grid2">
- <div class="card">
-  <h2>1. Load data</h2>
-  <p class="small mut" style="margin-top:0">The generator builds a book of clients and plants known laundering patterns plus innocent look-alikes, so you can see what the rules catch and what they miss.</p>
-  <div class="row"><label>Clients <input type="number" id="nc" min="100" max="1500" step="50" value="400"></label>
-  <label>Seed <input type="number" id="seed" value="42" style="width:90px"></label>
-  <button id="rnd" type="button">New seed</button></div>
-  <div class="row" style="margin-top:12px"><button class="pri" id="go" disabled>Generate and run</button><span class="small mut">Default (400, seed 42) matches the README.</span></div>
- </div>
- <div class="card">
-  <h2>Or use your own CSVs</h2>
-  <p class="small mut" style="margin-top:0">Same layout the CLI writes to <code>output/data</code>. Download the current data as a template, edit it, and load it back. Nothing leaves your browser.</p>
-  <div class="drop"><div class="f">
-   <span>clients *</span><input type="file" accept=".csv" data-t="clients">
-   <span>funds *</span><input type="file" accept=".csv" data-t="funds">
-   <span>trades *</span><input type="file" accept=".csv" data-t="trades">
-   <span>market *</span><input type="file" accept=".csv" data-t="market">
-   <span>dp</span><input type="file" accept=".csv" data-t="dp">
-   <span>truth</span><input type="file" accept=".csv" data-t="truth">
-  </div></div>
-  <div class="row" style="margin-top:10px"><button id="up" disabled>Run on uploaded files</button>
-  <span class="small mut">Templates: <a href="#" data-dl="clients">clients</a> · <a href="#" data-dl="funds">funds</a> · <a href="#" data-dl="trades">trades</a> · <a href="#" data-dl="market">market</a> · <a href="#" data-dl="dp">dp</a> · <a href="#" data-dl="truth">truth</a></span></div>
- </div>
-</div></section>
-
-<section id="res" class="hidden"><div class="wrap">
- <h2>2. Results <span class="small mut" id="src"></span></h2>
- <div class="kpis" id="kpis"></div>
- <div class="grid2" style="margin-top:16px">
-  <div class="card"><h3>Alerts by scenario</h3><div id="byscn"></div></div>
-  <div class="card"><h3>Did the rules catch the planted cases?</h3><div id="quality"></div></div>
- </div>
-</div></section>
-
-<section id="tune" class="hidden"><div class="wrap">
- <h2>3. Scenarios and thresholds</h2>
- <p class="small mut" style="margin-top:0;max-width:80ch">SEBI does not prescribe these numbers; each broker sets them in its own risk-based policy. Change any value or switch a scenario off, then re-run to see the trade-off between catching more and flagging more innocent clients.</p>
- <div class="scngrid" id="scns"></div>
- <div class="row" style="margin-top:12px">
-  <label>P1 from score <input type="number" id="b1" min="1" max="100" style="width:70px"></label>
-  <label>P2 from score <input type="number" id="b2" min="1" max="100" style="width:70px"></label>
-  <button class="pri" id="rerun">Re-run with these settings</button><button id="reset">Reset to defaults</button>
- </div>
-</div></section>
-
 <section id="qsec" class="hidden"><div class="wrap">
- <h2>4. Review queue</h2>
+ <h2>Clients to investigate</h2><p class="small" id="qsum" style="margin:0 0 6px"></p>
  <p class="small mut" style="margin-top:0">Click a client to open the case file. Your review decisions are saved in this browser.</p>
  <div class="row" style="margin-bottom:10px">
   <div class="chips" id="pf"></div>
@@ -151,6 +108,52 @@ code{font-size:13px;background:var(--bg2);padding:1px 5px;border-radius:4px}
  </tr></thead><tbody></tbody></table></div>
  <div class="row" style="margin-top:12px"><span class="small mut">Download:</span><button data-ex="alerts">alerts.csv</button><button data-ex="review_queue">review_queue.csv</button><button id="exdisp">my decisions.csv</button></div>
 </div></section>
+
+<section id="adv"><div class="wrap"><button id="advBtn" type="button">More: try other data, change the rules, see how accurate they are</button><p class="small mut" style="margin:6px 0 0">Not needed to use the tool. For testing what happens when a threshold changes.</p></div></section>
+<div id="advBody" class="hidden">
+<section><div class="wrap grid2">
+ <div class="card">
+  <h2>Data</h2>
+  <p class="small mut" style="margin-top:0">The generator builds a book of clients and plants known laundering patterns plus innocent look-alikes, so you can see what the rules catch and what they miss.</p>
+  <div class="row"><label>Clients <input type="number" id="nc" min="100" max="1500" step="50" value="400"></label>
+  <label>Seed <input type="number" id="seed" value="42" style="width:90px"></label>
+  <button id="rnd" type="button">New seed</button></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="go" disabled>Generate and run</button><span class="small mut">Default (400, seed 42) matches the README.</span></div>
+ </div>
+ <div class="card">
+  <h2>Or load your own CSVs</h2>
+  <p class="small mut" style="margin-top:0">Same layout the CLI writes to <code>output/data</code>. Download the current data as a template, edit it, and load it back. Nothing leaves your browser.</p>
+  <div class="drop"><div class="f">
+   <span>clients *</span><input type="file" accept=".csv" data-t="clients">
+   <span>funds *</span><input type="file" accept=".csv" data-t="funds">
+   <span>trades *</span><input type="file" accept=".csv" data-t="trades">
+   <span>market *</span><input type="file" accept=".csv" data-t="market">
+   <span>dp</span><input type="file" accept=".csv" data-t="dp">
+   <span>truth</span><input type="file" accept=".csv" data-t="truth">
+  </div></div>
+  <div class="row" style="margin-top:10px"><button id="up" disabled>Run on uploaded files</button>
+  <span class="small mut">Templates: <a href="#" data-dl="clients">clients</a> · <a href="#" data-dl="funds">funds</a> · <a href="#" data-dl="trades">trades</a> · <a href="#" data-dl="market">market</a> · <a href="#" data-dl="dp">dp</a> · <a href="#" data-dl="truth">truth</a></span></div>
+ </div>
+</div></section>
+<section id="res" class="hidden"><div class="wrap">
+ <h2>Accuracy <span class="small mut" id="src"></span></h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>Alerts by scenario</h3><div id="byscn"></div></div>
+  <div class="card"><h3>Did the rules catch the planted cases?</h3><div id="quality"></div></div>
+ </div>
+</div></section>
+<section id="tune" class="hidden"><div class="wrap">
+ <h2>The 9 rules and their thresholds</h2>
+ <p class="small mut" style="margin-top:0;max-width:80ch">SEBI does not prescribe these numbers; each broker sets them in its own risk-based policy. Change any value or switch a scenario off, then re-run to see the trade-off between catching more and flagging more innocent clients.</p>
+ <div class="scngrid" id="scns"></div>
+ <div class="row" style="margin-top:12px">
+  <label>P1 from score <input type="number" id="b1" min="1" max="100" style="width:70px"></label>
+  <label>P2 from score <input type="number" id="b2" min="1" max="100" style="width:70px"></label>
+  <button class="pri" id="rerun">Re-run with these settings</button><button id="reset">Reset to defaults</button>
+ </div>
+</div></section>
+</div>
 
 <section><div class="wrap">
  <details><summary>How it works</summary>
@@ -233,6 +236,7 @@ function render(){
  <p class="small mut">Missed: ${ev.missed.length?esc(ev.missed.join(', ')):'none'}. Innocent clients flagged: ${ev.false_positives.length} (they should land in P2/P3 and be closed with a reason).</p>`
   :'<p class="mut small">No <code>truth.csv</code> loaded, so recall and precision can\'t be measured. The queue below still works.</p>';
  datasetKey='pmla:'+(R.period||[]).join('_')+':'+R.n_clients+':'+R.n_trades;
+ $('#qsum').innerHTML=`<b>${R.queue.length}</b> of ${R.n_clients.toLocaleString('en-IN')} clients need a look: <span class="p P1">P1</span> ${pc.P1} urgent, <span class="p P2">P2</span> ${pc.P2} enhanced review, <span class="p P3">P3</span> ${pc.P3} quick check.`;
  $('#pf').innerHTML=['','P1','P2','P3'].map(p=>`<button class="chip ${p===pfil?'on':''}" data-p="${p}">${p||'All'}${p?` (${pc[p]})`:''}</button>`).join('');
  $$('#pf .chip').forEach(b=>b.onclick=()=>{pfil=b.dataset.p;render()});
  table();
@@ -300,6 +304,7 @@ $$('[data-dl]').forEach(a=>a.onclick=async e=>{e.preventDefault(); if(!R){status
 $('#exdisp').onclick=()=>{const rows=[['client_id','priority','score','status','reason','saved_at']];R.queue.forEach(r=>{const d=disp(r.client_id);rows.push([r.client_id,r.priority,r.score,(d&&d.status)||'open',(d&&d.reason)||'',(d&&d.at)||''])});
  dl('my_decisions.csv',rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'))};
 
+$('#advBtn').onclick=()=>{$('#advBody').classList.toggle('hidden')};
 $('#rnd').onclick=()=>{$('#seed').value=Math.floor(Math.random()*9999)};
 $('#go').onclick=()=>{const [o,en]=settings(); run('run_synthetic',[+$('#nc').value,+$('#seed').value,o,en],'Generating clients and running 9 scenarios…')};
 $('#rerun').onclick=()=>{const [o,en]=settings(); run('rerun',[o,en],'Re-running the rules…')};
